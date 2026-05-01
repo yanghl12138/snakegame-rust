@@ -66,12 +66,10 @@ pub fn render(frame: &mut Frame, game: &Game) {
 
     let board_area = Rect::new(x_offset, y_offset, board_width, board_height);
 
+    let title = title_text(game.score, game.snake().len(), board_width.saturating_sub(2));
+
     let block = Block::default()
-        .title(format!(
-            " Snake Game  |  Score: {}  |  Len: {} ",
-            game.score,
-            game.snake().len()
-        ))
+        .title(title)
         .title_alignment(Alignment::Center)
         .borders(Borders::ALL)
         .border_style(Style::default().fg(Color::White));
@@ -172,4 +170,16 @@ fn draw_overlay(frame: &mut Frame, area: Rect, text: &str) {
             cell.set_char(ch).set_style(bg);
         }
     }
+}
+
+fn title_text(score: u32, len: usize, max_width: u16) -> String {
+    let full = format!(" Snake Game  |  Score: {}  |  Len: {} ", score, len);
+    if full.len() as u16 <= max_width {
+        return full;
+    }
+    let compact = format!(" Score: {} | Len: {} ", score, len);
+    if compact.len() as u16 <= max_width {
+        return compact;
+    }
+    format!(" S:{} L:{} ", score, len)
 }

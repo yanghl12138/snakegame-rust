@@ -23,7 +23,7 @@ Four modules with strict separation:
 - **`game.rs`** — Pure game logic, zero I/O. `Game` struct holds all state (snake as `VecDeque<Position>`, food, score, direction). All methods are deterministic given state, making the module fully unit-testable (21 tests in `#[cfg(test)]`). Accessor methods (`snake()`, `food()`, `width()`, `height()`) provide read-only access for the renderer.
 - **`tui.rs`** — Terminal I/O and rendering. `setup()`/`teardown()` manage raw mode and alternate screen. `poll_key(Duration)` uses `crossterm::event::poll` for synchronous input with timeout. `render()` and `render_game_over()` draw using ratatui. Exports type aliases `Backend` and `Terminal`.
 - **`config.rs`** — CLI argument parsing (`Cli` via clap derive) and game configuration (`GameConfig` via serde). `GameConfig::default()` provides built-in defaults. `GameConfig::from_file(path)` loads YAML. `#[serde(default)]` allows partial config files.
-- **`main.rs`** — Entry point. Parses CLI, loads config (file or default), wires `game` + `tui` + `config` together in `run_game()`. On game-over, runs a timed loop (`game_over_wait_ms`) with blinking "GAME OVER" text before accepting quit input. Prints final score to stdout on exit.
+- **`main.rs`** — Entry point. Parses CLI, loads config (file or default), checks terminal size against grid requirements and exits with a clear error if too small. Wires `game` + `tui` + `config` together in `run_game()`. On game-over, runs a timed loop (`game_over_wait_ms`) with blinking "GAME OVER" text before accepting quit input. Prints final score to stdout on exit.
 
 Example config at `data/config.yaml`.
 
@@ -35,6 +35,8 @@ Example config at `data/config.yaml`.
 - **GAME OVER screen**: After death, a mandatory wait period (`game_over_wait_ms`, default 3s) shows the score with blinking red "GAME OVER" text (500ms on/off cycle). Keys are ignored during this period. After the wait, "Press any key to exit" appears and any key quits. Score is also printed to stdout after the terminal is restored.
 - **Grid aspect ratio**: Terminal cells are ~2:1 height:width. `GRID_WIDTH=30`, `GRID_HEIGHT=15` gives a roughly square visual play area so vertical/horizontal movement speed appears equal.
 - **Snake rendering**: Use `'█'` (FULL BLOCK, U+2588) which fills the entire terminal cell. `'■'` (BLACK SQUARE, U+25A0) leaves visible gaps between cells vertically, making the snake look disconnected.
+- **Adaptive title**: `title_text()` in `tui.rs` picks a title format that fits the board width. Three levels: full (` Snake Game | Score: X | Len: X `) → compact (` Score: X | Len: X `) → minimal (` S:X L:X `).
+- **Terminal size check**: On startup (before raw mode), `crossterm::terminal::size()` is compared against `grid + 2` borders. If the terminal is too small, prints required vs current size to stderr and exits with code 1.
 
 ### Critical invariants
 

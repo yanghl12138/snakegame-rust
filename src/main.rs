@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 use clap::Parser;
 use crossterm::event::KeyCode;
+use crossterm::terminal::size;
 
 use config::{Cli, GameConfig};
 use game::{Direction, Game};
@@ -21,6 +22,17 @@ fn main() -> io::Result<()> {
         }),
         None => GameConfig::default(),
     };
+
+    let (term_w, term_h) = size()?;
+    let need_w = config.grid_width + 2;
+    let need_h = config.grid_height + 2;
+    if term_w < need_w || term_h < need_h {
+        eprintln!(
+            "Terminal too small: need at least {}x{}, current is {}x{}",
+            need_w, need_h, term_w, term_h
+        );
+        std::process::exit(1);
+    }
 
     let mut terminal = tui::setup()?;
     let mut game = Game::new(config.grid_width, config.grid_height);
