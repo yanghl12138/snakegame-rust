@@ -1,0 +1,17 @@
+# Snake Game Configuration
+# All fields are optional — missing fields use the defaults shown below.
+
+# Grid dimensions (cells)
+grid_width: 100
+grid_height: 30
+
+# Tick timing (milliseconds)
+initial_tick_ms: 250   # starting interval between moves
+min_tick_ms: 50        # fastest possible interval
+
+# Speed progression
+speedup_interval: 10    # points per speedup step
+speedup_amount: 20     # ms reduction per speedup step
+
+# GAME OVER screen
+game_over_wait_ms: 3000  # mandatory wait before accepting quit input
